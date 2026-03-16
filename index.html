@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Valify · Proposal Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ── BRAND TOKENS ── */
+:root {
+  --navy:#201C35; --navy-dk:#002060; --teal:#76CCCB; --teal-mid:#4BACC6;
+  --teal-pale:#E8F7F7; --teal-lt:#D0EEEE; --white:#FFFFFF; --bg:#F5F7FA;
+  --border:#DDE3EC; --ink:#1A1730; --ink2:#3D3960; --ink3:#7B7898; --ink4:#B0AECB;
+  --green:#0A7C4E; --green-bg:#E8F7F1;
+  --amber:#B05C00; --amber-bg:#FEF3E2;
+  --red:#C0392B; --red-bg:#FDEAED;
+  --fra:#002060; --fra-bg:#E8F0FC; --fra-lt:#EEF4FF;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;background:#F5F7FA;color:#1A1730;min-height:100vh;font-size:14px;line-height:1.6;font-weight:400}
+
+/* ── TOPBAR ── */
+.topbar{background:#201C35;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(32,28,53,.4)}
+.logo-wrap{display:flex;align-items:center;gap:16px}
+.logo-img{height:34px;width:auto}
+.logo-div{width:1px;height:26px;background:rgba(118,204,203,.35)}
+.logo-sub{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#76CCCB}
+.date-chip{font-size:11px;font-weight:500;color:rgba(255,255,255,.45)}
+
+/* ── APP LAYOUT ── */
+.app-layout{display:grid;grid-template-columns:276px 1fr;min-height:calc(100vh - 64px)}
+
+/* ── SIDEBAR ── */
+.sidebar{background:#fff;border-right:1px solid #DDE3EC;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;display:flex;flex-direction:column}
+.sb-pad{padding:1.25rem 1.5rem 0}
+.sb-lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#B0AECB;margin-bottom:.5rem}
+
+/* Track selector */
+.track-sel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:1.25rem}
+.trk-btn{font-size:11px;font-weight:700;padding:9px 6px;border-radius:8px;border:2px solid #DDE3EC;background:#fff;color:#7B7898;cursor:pointer;transition:all .18s;text-align:center;line-height:1.3}
+.trk-btn .trk-sub{display:block;font-size:9px;font-weight:600;opacity:.65;margin-top:2px;letter-spacing:.04em}
+.trk-btn:hover{border-color:#4BACC6;color:#201C35}
+.trk-btn.t-std{background:#201C35;border-color:#201C35;color:#76CCCB}
+.trk-btn.t-fra{background:#002060;border-color:#002060;color:#76CCCB}
+
+/* Steps */
+.step-item{display:flex;align-items:center;gap:12px;padding:9px 1.5rem;cursor:pointer;transition:background .15s;border-left:3px solid transparent}
+.step-item:hover{background:#E8F7F7}
+.step-item.s-active{background:#E8F7F7;border-left-color:#4BACC6}
+.step-item.s-fra{background:#E8F0FC;border-left-color:#002060}
+.step-item.s-done{background:transparent;border-left-color:transparent}
+.sn{width:26px;height:26px;border-radius:50%;background:#F5F7FA;border:2px solid #DDE3EC;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#7B7898;flex-shrink:0;transition:all .2s}
+.step-item.s-active .sn{background:#4BACC6;border-color:#4BACC6;color:#fff}
+.step-item.s-fra .sn{background:#002060;border-color:#002060;color:#76CCCB}
+.step-item.s-done .sn{background:#201C35;border-color:#201C35;color:#76CCCB;font-size:13px}
+.st{font-size:12px;font-weight:600;color:#3D3960;line-height:1.3}
+.step-item.s-active .st,.step-item.s-fra .st{color:#002060}
+.ss{font-size:11px;color:#B0AECB;margin-top:1px;font-weight:400}
+
+.sb-div{height:1px;background:#DDE3EC;margin:1rem 1.5rem}
+
+/* Sidebar summary */
+.sb-sum{padding:0 1.5rem 1.5rem}
+.sb-sum-lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#B0AECB;margin-bottom:.75rem}
+.si{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #DDE3EC;color:#7B7898;font-weight:400}
+.si:last-child{border-bottom:none}
+.sv{font-weight:700;color:#1A1730}
+.stot{border-radius:8px;padding:12px 14px;margin-top:10px}
+.stot-std{background:#201C35}
+.stot-fra{background:#002060}
+.stot-lbl{font-size:10px;font-weight:600;color:rgba(255,255,255,.55);display:block;margin-bottom:3px;letter-spacing:.04em;text-transform:uppercase}
+.stot-val{font-size:15px;font-weight:800;color:#76CCCB;display:block}
+
+/* ── MAIN ── */
+.main{padding:2.5rem;max-width:880px}
+.sec{display:none}
+.sec.active{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sec-hdr{margin-bottom:2rem}
+.sec-hdr h2{font-size:24px;font-weight:800;color:#201C35;letter-spacing:-.02em}
+.sec-hdr h2 .ac{color:#4BACC6}
+.sec-hdr h2 .af{color:#002060}
+.sec-hdr p{font-size:13px;color:#7B7898;margin-top:5px;font-weight:400}
+
+/* Track badge */
+.tbadge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.75rem;border:1.5px solid}
+.tbadge.std{background:#E8F7F7;color:#4BACC6;border-color:#D0EEEE}
+.tbadge.fra{background:#E8F0FC;color:#002060;border-color:#C4D5EE}
+
+/* ── CARD ── */
+.card{background:#fff;border:1px solid #DDE3EC;border-radius:14px;padding:1.5rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(32,28,53,.07),0 4px 16px rgba(32,28,53,.05)}
+.card.fc{border-left:3px solid #002060}
+.ct{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4BACC6;margin-bottom:1.25rem;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid #E8F7F7}
+.ct.cf{color:#002060;border-bottom-color:#E8F0FC}
+
+/* ── FORM ── */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fgr{display:flex;flex-direction:column;gap:5px}
+.fgr.full{grid-column:1/-1}
+.fgr label{font-size:11px;font-weight:700;color:#3D3960;letter-spacing:.03em}
+.req{color:#C0392B;margin-left:2px}
+input[type=text],input[type=number],input[type=date],input[type=email],select,textarea{
+  font-family:'Montserrat',sans-serif;font-size:13px;font-weight:400;
+  color:#1A1730;background:#fff;border:1.5px solid #DDE3EC;border-radius:8px;
+  padding:9px 12px;transition:border-color .15s,box-shadow .15s;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#4BACC6;box-shadow:0 0 0 3px rgba(75,172,198,.15)}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+.hint{font-size:11px;color:#B0AECB;font-weight:400}
+
+/* ── TIERS ── */
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.tc{border:2px solid #DDE3EC;border-radius:8px;padding:14px 10px;cursor:pointer;transition:all .18s;text-align:center;background:#fff;position:relative}
+.tc:hover{border-color:#4BACC6;background:#E8F7F7;transform:translateY(-2px);box-shadow:0 4px 12px rgba(75,172,198,.2)}
+.tc.ts{border-color:#4BACC6;background:#E8F7F7;box-shadow:0 0 0 3px rgba(75,172,198,.2)}
+.tc.tf{border-color:#002060;background:#E8F0FC;box-shadow:0 0 0 3px rgba(0,32,96,.12)}
+.tc.tc-pop::before{content:'Popular';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#201C35;color:#76CCCB;font-size:9px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.tn{font-size:12px;font-weight:700;color:#201C35;margin-bottom:2px}
+.tr{font-size:10px;color:#7B7898;margin-bottom:6px;line-height:1.4;font-weight:400}
+.tp{font-size:15px;font-weight:800;color:#4BACC6}
+.tp.fra{color:#002060}
+.tpl{font-size:10px;color:#B0AECB;margin-top:1px;font-weight:400}
+.tfs{font-size:9px;color:#7B7898;margin-top:3px;line-height:1.3;font-weight:400}
+
+/* ── FRA SERVICES ── */
+.fs-list{display:flex;flex-direction:column;gap:8px}
+.fi{display:flex;align-items:flex-start;gap:14px;padding:13px 16px;border:1.5px solid #DDE3EC;border-radius:8px;cursor:pointer;transition:all .15s;background:#fff}
+.fi:hover{border-color:#002060;background:#E8F0FC}
+.fi.on{border-color:#002060;background:#E8F0FC}
+.fi.always{cursor:default;border-color:#D0EEEE;background:#F5FAFA}
+.ftog{width:22px;height:22px;border-radius:6px;border:2px solid #DDE3EC;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;margin-top:1px}
+.fi.on .ftog,.fi.always .ftog{background:#002060;border-color:#002060}
+.fi.always .ftog{background:#4BACC6;border-color:#4BACC6}
+.fchk{display:none}
+.fi.on .fchk,.fi.always .fchk{display:block}
+.fn{font-size:13px;font-weight:600;color:#201C35}
+.fd{font-size:12px;color:#7B7898;margin-top:2px;font-weight:400}
+.fb{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;text-align:right;min-width:100px}
+.fb.usd{color:#002060;background:#E8F0FC;border:1px solid #C4D5EE}
+.fb.egp-b{color:#7B3F00;background:#FEF3E2;border:1px solid #F5D5A0}
+.fb.opt{color:#7B7898;background:#F5F7FA;border:1px solid #DDE3EC}
+
+/* ── STD FEATURES ── */
+.fl{display:flex;flex-direction:column;gap:8px}
+.fi2{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1.5px solid #DDE3EC;border-radius:8px;cursor:pointer;transition:all .15s;background:#fff}
+.fi2:hover{border-color:#4BACC6;background:#E8F7F7}
+.fi2.on{border-color:#4BACC6;background:#E8F7F7}
+.fi2 .ftog2{width:22px;height:22px;border-radius:6px;border:2px solid #DDE3EC;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.fi2.on .ftog2{background:#201C35;border-color:#201C35}
+.fchk2{display:none}
+.fi2.on .fchk2{display:block}
+.fn2{font-size:13px;font-weight:600;color:#201C35}
+.fd2{font-size:12px;color:#7B7898;margin-top:2px;font-weight:400}
+.fb2{font-size:11px;font-weight:700;color:#4BACC6;background:#D0EEEE;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.fb2.or{color:#7B7898;background:#F5F7FA}
+
+/* ── DISCOUNT ROW ── */
+.dr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1rem}
+.alrt{border-radius:8px;padding:10px 14px;font-size:12px;align-items:flex-start;gap:8px;margin-top:1rem;display:none;font-weight:500}
+.alrt.show{display:flex}
+.alrt.warn{background:#FEF3E2;color:#B05C00;border-left:3px solid #B05C00}
+.alrt.err{background:#FDEAED;color:#C0392B;border-left:3px solid #C0392B}
+.alrt.ok{background:#E8F7F1;color:#0A7C4E;border-left:3px solid #0A7C4E}
+
+/* EGP indicator */
+.egp-note{background:#FEF9F0;border:1px solid #F5D5A0;border-radius:8px;padding:10px 14px;font-size:12px;color:#7B3F00;margin-top:10px;display:none;font-weight:500}
+.egp-note.show{display:flex;align-items:center;gap:8px}
+
+/* ── BREAKDOWN TABLE ── */
+.bkt{width:100%;border-collapse:collapse;font-size:13px}
+.bkt th{background:#201C35;color:#fff;padding:9px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.bkt th.fh{background:#002060}
+.bkt th:last-child{text-align:right}
+.bkt td{padding:9px 14px;border-bottom:1px solid #DDE3EC;color:#3D3960;vertical-align:top;font-weight:400}
+.bkt td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.bkt tr:nth-child(even) td{background:#FAFBFD}
+.bkt .bt{background:#201C35 !important;color:#76CCCB;font-weight:800;font-size:14px;border:none}
+.bkt .btf{background:#002060 !important;color:#76CCCB;font-weight:800;font-size:14px;border:none}
+.bkt .bd{color:#0A7C4E;background:#E8F7F1;font-style:italic}
+.bkt .be{background:#FEF9F0 !important;color:#7B3F00 !important}
+
+/* ── OPT B TOGGLE ── */
+.otog{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid #4BACC6;border-radius:8px;margin-bottom:1.25rem;cursor:pointer;background:#E8F7F7;transition:all .15s}
+.otog.fra{border-color:#002060;background:#E8F0FC}
+.sw{width:42px;height:24px;background:#DDE3EC;border-radius:12px;position:relative;transition:background .2s;flex-shrink:0}
+.sw.on{background:#4BACC6}
+.sw.onf{background:#002060}
+.sk{width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on .sk,.sw.onf .sk{left:21px}
+.tl{font-size:13px;font-weight:600;color:#201C35}
+.ts2{font-size:11px;color:#7B7898;margin-top:1px;font-weight:400}
+
+/* ── SUPPORT ── */
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sc{border:2px solid #DDE3EC;border-radius:8px;padding:14px 10px;cursor:pointer;transition:all .18s;text-align:center;background:#fff}
+.sc:hover{border-color:#4BACC6;background:#E8F7F7;transform:translateY(-1px)}
+.sc.on{border-color:#4BACC6;background:#E8F7F7;box-shadow:0 0 0 3px rgba(75,172,198,.2)}
+.scn{font-size:12px;font-weight:700;color:#201C35;margin-bottom:4px}
+.scp{font-size:11px;font-weight:600;color:#4BACC6;margin-bottom:6px}
+.scd{font-size:10px;color:#7B7898;line-height:1.6;font-weight:400}
+
+/* ── BUTTONS ── */
+.br{display:flex;gap:10px;justify-content:flex-end;margin-top:2rem;padding-top:1.5rem;border-top:1px solid #DDE3EC}
+.btn{font-size:12px;font-weight:700;letter-spacing:.04em;padding:11px 22px;border-radius:8px;cursor:pointer;border:2px solid #DDE3EC;background:#fff;color:#3D3960;transition:all .15s;display:flex;align-items:center;gap:8px;font-family:'Montserrat',sans-serif}
+.btn:hover{background:#F5F7FA;border-color:#B0AECB}
+.btn-p{background:#201C35;color:#76CCCB;border-color:#201C35}
+.btn-p:hover{background:#002060;border-color:#002060}
+.btn-ok{background:#4BACC6;color:#fff;border-color:#4BACC6}
+.btn-ok:hover{background:#3A9CB5}
+.btn-wa{background:#25D366;color:#fff;border-color:#25D366}
+.btn-wa:hover{background:#1DA851}
+.btn-em{background:#002060;color:#fff;border-color:#002060}
+.btn-em:hover{background:#001540}
+
+/* ── PREVIEW WRAPPER ── */
+.pw-wrap{background:#fff;border:1px solid #DDE3EC;border-radius:14px;overflow:hidden;box-shadow:0 8px 40px rgba(32,28,53,.15)}
+.ptb{background:#201C35;border-bottom:3px solid #76CCCB;padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.ptb.fra{border-bottom-color:#4BACC6}
+.pdots{display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr2{background:#FF5F57}.da{background:#FFBD2E}.dg{background:#28C940}
+.pfn{font-size:11px;color:rgba(255,255,255,.5);font-weight:500}
+#preview{padding:3rem;font-size:13px;line-height:1.7;color:#1A1730;max-height:700px;overflow-y:auto}
+#preview::-webkit-scrollbar{width:5px}
+#preview::-webkit-scrollbar-thumb{background:#DDE3EC;border-radius:3px}
+.pa{padding:1rem 1.5rem;background:#F5F7FA;border-top:1px solid #DDE3EC;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.pa-label{font-size:11px;font-weight:600;color:#7B7898;margin-right:auto;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── REF TABLES ── */
+.rt{width:100%;border-collapse:collapse;font-size:12px}
+.rt th{padding:9px 12px;background:#201C35;color:#fff;text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em}
+.rt th.fth{background:#002060}
+.rt td{padding:8px 12px;border-bottom:1px solid #DDE3EC;color:#3D3960;font-weight:400}
+.rt tr:nth-child(even) td{background:#FAFBFD}
+.db{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.db-ok{background:#E8F7F1;color:#0A7C4E}
+.db-rv{background:#FEF3E2;color:#B05C00}
+.db-no{background:#F5F7FA;color:#B0AECB}
+
+/* ══════════════════════════════════════════
+   PROPOSAL / PRINT STYLES — HARDCODED HEX
+   No CSS vars — they break in PDF/print
+══════════════════════════════════════════ */
+.pdoc{font-family:'Montserrat',sans-serif;font-size:13px;line-height:1.7;color:#1A1730;font-weight:400}
+
+/* Header */
+.phdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:3px solid #4BACC6}
+.phdr.fra{border-bottom-color:#002060}
+.plogo img{height:40px;width:auto}
+.ptagl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7B7898;margin-top:4px}
+.pctct{font-size:11px;color:#B0AECB;margin-top:4px;font-weight:400}
+.pmeta{background:#201C35;border-radius:8px;padding:12px 16px;text-align:right;font-size:12px;line-height:2}
+.pmeta .ml{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5)}
+.pmeta .mv{font-weight:700;font-size:13px;color:#76CCCB;margin-left:8px}
+
+/* Section heading */
+.psh{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:#201C35;padding:7px 14px;border-radius:8px 8px 0 0;display:flex;align-items:center;gap:8px;margin-bottom:0}
+.psh::before{content:'';display:inline-block;width:3px;height:12px;background:#76CCCB;border-radius:2px;flex-shrink:0}
+.psh.fra{background:#002060}
+.psh.fra::before{background:#76CCCB}
+.psec{margin:1.5rem 0}
+
+/* Proposal tables */
+.ptb2{width:100%;border-collapse:collapse;font-size:12px;font-family:'Montserrat',sans-serif}
+.ptb2 th{background:#002060;color:#fff;padding:8px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.04em}
+.ptb2 th:last-child{text-align:right}
+.ptb2 td{padding:8px 12px;border-bottom:1px solid #DDE3EC;vertical-align:top;color:#3D3960;font-weight:400}
+.ptb2 td:last-child{text-align:right;font-weight:600;color:#1A1730}
+.ptb2 tr:nth-child(even) td{background:#F5F7FA}
+.ptb2 .ptt td{background:#201C35 !important;color:#76CCCB !important;font-weight:800;font-size:13px;border:none !important}
+.ptb2 .pttf td{background:#002060 !important;color:#76CCCB !important;font-weight:800;font-size:13px;border:none !important}
+.ptb2 .ptd td{color:#0A7C4E !important;background:#E8F7F1 !important;font-style:italic}
+.ptb2 .pte td{background:#FEF9F0 !important;color:#7B3F00 !important}
+.ptb2 .ptsub td{background:#E8F7F7 !important;font-weight:700;font-size:11px;color:#002060 !important;border-bottom:2px solid #4BACC6 !important}
+.ptb2 .ptsubf td{background:#E8F0FC !important;font-weight:700;font-size:11px;color:#002060 !important;border-bottom:2px solid #002060 !important}
+
+/* Option divider & pill */
+.odiv{margin:1.5rem 0;border:none;border-top:2px dashed #D0EEEE}
+.opill{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:20px;display:inline-block;margin-bottom:10px}
+.op-a{background:#4BACC6;color:#fff}
+.op-b{background:#201C35;color:#76CCCB}
+.op-bf{background:#002060;color:#76CCCB}
+
+/* Terms */
+.pterms{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #DDE3EC;border-radius:0 0 8px 8px;overflow:hidden}
+.pterm{font-size:12px;color:#3D3960;line-height:1.6;padding:10px 12px;border-bottom:1px solid #DDE3EC;border-right:1px solid #DDE3EC;font-weight:400}
+.pterm:nth-child(2n){border-right:none}
+.pterm:nth-last-child(-n+2){border-bottom:none}
+.pterm strong{color:#201C35;font-size:11px;font-weight:700}
+.pterm.full{grid-column:1/-1;border-right:none;background:#E8F0FC;color:#002060}
+
+/* Account creation table */
+.acct{width:100%;border-collapse:collapse;font-size:12px;font-family:'Montserrat',sans-serif}
+.acct th{background:#002060;color:#fff;padding:7px 12px;text-align:left;font-size:10px;font-weight:700}
+.acct th:last-child{text-align:right}
+.acct td{padding:7px 12px;border-bottom:1px solid #DDE3EC;color:#3D3960;font-weight:400}
+.acct td:last-child{text-align:right;font-weight:600}
+.acct tr:nth-child(even) td{background:#F5F7FA}
+
+/* Validity & footer */
+.pvld{background:#E8F7F7;border-left:4px solid #4BACC6;border-radius:0 8px 8px 0;padding:12px 16px;font-size:12px;color:#002060;margin-top:1rem;font-weight:600}
+.pfoot{margin-top:2rem;padding:12px 16px;background:#201C35;border-radius:8px;display:flex;justify-content:space-between;font-size:10px;font-weight:500;color:rgba(255,255,255,.45)}
+.pfoot span:last-child{color:#76CCCB;font-weight:700}
+
+/* EGP display in proposal */
+.egp-row td{background:#FEF9F0 !important;color:#7B3F00 !important}
+
+/* ── PRINT ── */
+@media print{
+  .topbar,.sidebar,.br,.pa,.ptb,.section-header,.sec-hdr{display:none !important}
+  .app-layout{display:block}
+  .main{padding:0;max-width:100%}
+  .sec{display:none !important}
+  #step-4{display:block !important}
+  .pw-wrap{border:none;box-shadow:none}
+  #preview{max-height:none;padding:1rem;overflow:visible}
+  .ptb2 .ptt td,.ptb2 .pttf td,.ptb2 .ptd td,.ptb2 .pte td,.ptb2 .ptsub td,.ptb2 .ptsubf td,
+  .psh,.pmeta,.pfoot,.pvld,.acct th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:1.5cm;size:A4}
+}
+@media(max-width:900px){
+  .app-layout{grid-template-columns:1fr}.sidebar{display:none}
+  .tg{grid-template-columns:repeat(2,1fr)}
+  .sg{grid-template-columns:repeat(2,1fr)}
+  .fg{grid-template-columns:1fr}.dr{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo-wrap">
+    <img class="logo-img" src="data:image/png;base64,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" alt="Valify"/>
+    <div class="logo-div"></div>
+    <span class="logo-sub">Proposal Generator</span>
+  </div>
+  <span class="date-chip" id="dateChip"></span>
+</header>
+
+<div class="app-layout">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-pad">
+    <div class="sb-lbl">Proposal Track</div>
+    <div class="track-sel">
+      <div class="trk-btn t-std" id="btn-std" onclick="setTrack('standard')">Standard<span class="trk-sub">eKYC Flow</span></div>
+      <div class="trk-btn" id="btn-fra" onclick="setTrack('fra')">FRA<span class="trk-sub">Full FRA Flow</span></div>
+    </div>
+    <div class="sb-lbl">Steps</div>
+    <div class="step-item s-active" onclick="goStep(0)" id="nav-0"><div class="sn">1</div><div><div class="st">Client Information</div><div class="ss">Company & contact details</div></div></div>
+    <div class="step-item" onclick="goStep(1)" id="nav-1"><div class="sn">2</div><div><div class="st">Option A — Pricing</div><div class="ss">First pricing option</div></div></div>
+    <div class="step-item" onclick="goStep(2)" id="nav-2"><div class="sn">3</div><div><div class="st">Option B — Pricing</div><div class="ss">Second option (optional)</div></div></div>
+    <div class="step-item" onclick="goStep(3)" id="nav-3"><div class="sn">4</div><div><div class="st">Support Package</div><div class="ss">SLA & support tier</div></div></div>
+    <div class="step-item" onclick="goStep(4)" id="nav-4"><div class="sn">5</div><div><div class="st">Preview & Export</div><div class="ss">Review & share proposal</div></div></div>
+    <div class="step-item" onclick="goStep(5)" id="nav-5"><div class="sn" style="font-size:13px">&#9432;</div><div><div class="st">Pricing Reference</div><div class="ss">Internal rate card</div></div></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-sum">
+    <div class="sb-sum-lbl">Live Deal Summary</div>
+    <div class="si"><span>Client</span><span class="sv" id="sc">—</span></div>
+    <div class="si"><span>Track</span><span class="sv" id="strk">Standard</span></div>
+    <div class="si"><span>Option A Tier</span><span class="sv" id="sta">—</span></div>
+    <div class="si"><span>Option A Total</span><span class="sv" id="tta">—</span></div>
+    <div class="si" id="sb-row" style="display:none"><span>Option B Tier</span><span class="sv" id="stb">—</span></div>
+    <div class="si" id="sb-tot" style="display:none"><span>Option B Total</span><span class="sv" id="ttb">—</span></div>
+    <div class="si"><span>Support</span><span class="sv" id="ssup">Standard</span></div>
+    <div class="stot stot-std" id="stot-box">
+      <span class="stot-lbl">Option A Annual Total</span>
+      <span class="stot-val" id="grand">—</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- STEP 1: CLIENT -->
+<section class="sec active" id="step-0">
+  <div class="sec-hdr"><h2>Client <span class="ac">Information</span></h2><p>Enter client details — these appear on the cover page and proposal header.</p></div>
+  <div class="card">
+    <div class="ct">Company Details</div>
+    <div class="fg">
+      <div class="fgr"><label>Client / Company Name <span class="req">*</span></label><input type="text" id="clientName" placeholder="e.g. National Bank of Egypt" oninput="updSum()"/></div>
+      <div class="fgr"><label>Industry / Sector</label>
+        <select id="industry"><option value="">Select sector...</option><option>Banking &amp; Financial Services</option><option>Insurance</option><option>Fintech</option><option>Telecommunications</option><option>Government &amp; Public Sector</option><option>Healthcare</option><option>Real Estate</option><option>Retail &amp; E-commerce</option><option>Other</option></select>
+      </div>
+      <div class="fgr"><label>Primary Contact <span class="req">*</span></label><input type="text" id="contactPerson" placeholder="e.g. Ahmed Hassan"/></div>
+      <div class="fgr"><label>Contact Email</label><input type="email" id="contactEmail" placeholder="ahmed@company.com"/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Proposal Details</div>
+    <div class="fg">
+      <div class="fgr"><label>Prepared By <span class="req">*</span></label><input type="text" id="preparedBy" placeholder="Your full name"/></div>
+      <div class="fgr"><label>Your Email</label><input type="email" id="prepEmail" placeholder="you@valify.me"/></div>
+      <div class="fgr"><label>Proposal Date</label><input type="date" id="proposalDate"/></div>
+      <div class="fgr"><label>Version</label><input type="text" id="version" value="1.0"/></div>
+      <div class="fgr full"><label>Executive Summary <span style="font-weight:400;color:#B0AECB">(optional)</span></label><textarea id="execSummary" placeholder="Briefly describe the client's needs and how Valify addresses them..."></textarea><span class="hint">Appears in the Executive Summary section of the proposal.</span></div>
+      <div class="fgr"><label>Record of Changes</label><input type="text" id="changeRecord" value="Initial Issue"/></div>
+      <div class="fgr"><label>Validity (days)</label><input type="number" id="validDays" value="14" min="7" max="90"/></div>
+    </div>
+  </div>
+  <div class="br"><button class="btn btn-p" onclick="goStep(1)">Next: Option A <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+</section>
+
+<!-- STEP 2: OPTION A -->
+<section class="sec" id="step-1">
+  <div class="sec-hdr">
+    <div class="tbadge std" id="bdgA-std"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4M12 3a9 9 0 100 18A9 9 0 0012 3z"/></svg>Standard Track</div>
+    <div class="tbadge fra" id="bdgA-fra" style="display:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>FRA Track</div>
+    <h2>Option A — <span class="ac" id="hA">Pricing</span></h2>
+    <p>Configure the first pricing option. Always included in the proposal.</p>
+  </div>
+  <div class="card" id="cardA">
+    <div class="ct" id="ctA">Option A — Tier &amp; Volume</div>
+    <div class="fgr" style="margin-bottom:1rem"><label>Option Label <span style="font-weight:400;color:#B0AECB">(shown in proposal)</span></label><input type="text" id="lblA" value="Option 1 — Starter Tier"/></div>
+    <div class="tg" id="tgA"></div>
+    <div class="dr">
+      <div class="fgr"><label>Annual Transactions <span class="req">*</span></label><input type="number" id="txnA" placeholder="e.g. 15000" oninput="onTxn('A')"/></div>
+      <div class="fgr"><label>Discount %</label><input type="number" id="dscA" min="0" max="30" value="0" step="0.5" oninput="recalc('A')"/></div>
+      <div class="fgr"><label>Display Currency</label>
+        <select id="currA" onchange="recalc('A')"><option value="USD">USD</option><option value="EGP">EGP (indicative × CBE rate)</option></select>
+      </div>
+    </div>
+    <div id="alrtA" class="alrt"></div>
+    <div id="egpNoteA" class="egp-note"><span>📌</span><span id="egpNoteTextA"></span></div>
+  </div>
+  <div class="card" id="stdFA" ><div class="ct">Option A — Services</div><div class="fl" id="flA"></div>
+    <div class="fi2" id="contA" onclick="togCont('A')" style="margin-top:8px">
+      <div class="ftog2" id="ctogA"><svg class="fchk2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div><div class="fn2">Digital Contract Flows</div><div class="fd2">3-stage digital contract flow — USD 0.10 per completed stage.</div></div>
+      <div class="fb2" style="margin-left:auto">USD 0.30 / flow</div>
+    </div>
+  </div>
+  <div class="card fc" id="fraFA" style="display:none"><div class="ct cf">Option A — FRA Services</div><div class="fs-list" id="fslA"></div></div>
+  <div class="card"><div class="ct" id="bkctA">Option A — Live Breakdown</div>
+    <div style="overflow-x:auto"><table class="bkt"><thead><tr id="bkhA"><th>Service</th><th>Rate / Txn</th><th>Transactions</th><th>Amount</th></tr></thead><tbody id="bkbA"></tbody></table></div>
+  </div>
+  <div class="br"><button class="btn" onclick="goStep(0)">← Back</button><button class="btn btn-p" onclick="goStep(2)">Next: Option B <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+</section>
+
+<!-- STEP 3: OPTION B -->
+<section class="sec" id="step-2">
+  <div class="sec-hdr">
+    <div class="tbadge std" id="bdgB-std"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4M12 3a9 9 0 100 18A9 9 0 0012 3z"/></svg>Standard Track</div>
+    <div class="tbadge fra" id="bdgB-fra" style="display:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>FRA Track</div>
+    <h2>Option B — <span class="ac">Pricing</span></h2><p>Optionally add a second pricing option for the client to compare.</p>
+  </div>
+  <div class="otog" id="optBTog" onclick="togOptB()"><div class="sw" id="swB"><div class="sk"></div></div><div><div class="tl">Include Option B in Proposal</div><div class="ts2">Add a second tier for comparison</div></div></div>
+  <div id="optBBox" style="display:none">
+    <div class="card" id="cardB"><div class="ct" id="ctB">Option B — Tier &amp; Volume</div>
+      <div class="fgr" style="margin-bottom:1rem"><label>Option Label</label><input type="text" id="lblB" value="Option 2 — Advanced Tier"/></div>
+      <div class="tg" id="tgB"></div>
+      <div class="dr">
+        <div class="fgr"><label>Annual Transactions <span class="req">*</span></label><input type="number" id="txnB" placeholder="e.g. 50000" oninput="onTxn('B')"/></div>
+        <div class="fgr"><label>Discount %</label><input type="number" id="dscB" min="0" max="30" value="0" step="0.5" oninput="recalc('B')"/></div>
+        <div class="fgr"><label>Display Currency</label><select id="currB" onchange="recalc('B')"><option value="USD">USD</option><option value="EGP">EGP (indicative × CBE rate)</option></select></div>
+      </div>
+      <div id="alrtB" class="alrt"></div>
+      <div id="egpNoteB" class="egp-note"><span>📌</span><span id="egpNoteTextB"></span></div>
+    </div>
+    <div class="card" id="stdFB"><div class="ct">Option B — Services</div><div class="fl" id="flB"></div>
+      <div class="fi2" id="contB" onclick="togCont('B')" style="margin-top:8px">
+        <div class="ftog2" id="ctogB"><svg class="fchk2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+        <div><div class="fn2">Digital Contract Flows</div><div class="fd2">3-stage digital contract flow — USD 0.10 per completed stage.</div></div>
+        <div class="fb2" style="margin-left:auto">USD 0.30 / flow</div>
+      </div>
+    </div>
+    <div class="card fc" id="fraFB" style="display:none"><div class="ct cf">Option B — FRA Services</div><div class="fs-list" id="fslB"></div></div>
+    <div class="card"><div class="ct" id="bkctB">Option B — Live Breakdown</div>
+      <div style="overflow-x:auto"><table class="bkt"><thead><tr id="bkhB"><th>Service</th><th>Rate / Txn</th><th>Transactions</th><th>Amount</th></tr></thead><tbody id="bkbB"></tbody></table></div>
+    </div>
+  </div>
+  <div class="br"><button class="btn" onclick="goStep(1)">← Back</button><button class="btn btn-p" onclick="goStep(3)">Next: Support <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
+</section>
+
+<!-- STEP 4: SUPPORT -->
+<section class="sec" id="step-3">
+  <div class="sec-hdr"><h2>Support <span class="ac">Package</span></h2><p>Select the annual support tier. Standard is included with every subscription at no extra cost.</p></div>
+  <div class="card"><div class="ct">Annual Support Packages</div><div class="sg" id="supGrid"></div></div>
+  <div class="card"><div class="ct">Package Comparison</div>
+    <div style="overflow-x:auto"><table class="rt" style="font-size:11px">
+      <thead><tr><th>Feature</th><th>Standard</th><th>Basic</th><th>Advanced</th><th>Premium</th><th>Max</th></tr></thead>
+      <tbody>
+        <tr><td>Channels</td><td>Ticket</td><td>Ticket</td><td>Ticket + Email</td><td>All electronic</td><td>All channels</td></tr>
+        <tr><td>Team</td><td>General</td><td>None</td><td>None</td><td>Shared AM</td><td>Dedicated</td></tr>
+        <tr><td>Hours</td><td>Business</td><td>Business</td><td>Business</td><td>24/7</td><td>Custom</td></tr>
+        <tr><td>First Response</td><td>1 week</td><td>24H</td><td>6H</td><td>2–3H</td><td>Custom</td></tr>
+        <tr><td>Resolution</td><td>Release cycle</td><td>2–4 weeks</td><td>1–2 weeks</td><td>≤ 1 week</td><td>Custom</td></tr>
+        <tr><td>Holidays / Weekends</td><td>✗</td><td>✗</td><td>✗</td><td>✓</td><td>✓</td></tr>
+        <tr><td><strong>Annual Price</strong></td><td><strong>Included</strong></td><td><strong>USD 2,500</strong></td><td><strong>USD 5,000</strong></td><td><strong>USD 25,000</strong></td><td><strong>Upon request</strong></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="br"><button class="btn" onclick="goStep(2)">← Back</button><button class="btn btn-p" onclick="goStep(4)">Preview Proposal <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+</section>
+
+<!-- STEP 5: PREVIEW -->
+<section class="sec" id="step-4">
+  <div class="sec-hdr"><h2>Proposal <span class="ac">Preview</span></h2><p>Review the complete proposal below. Print to PDF or share directly via WhatsApp or email.</p></div>
+  <div class="pw-wrap">
+    <div class="ptb" id="pvTopbar">
+      <div class="pdots"><div class="dot dr2"></div><div class="dot da"></div><div class="dot dg"></div></div>
+      <span class="pfn" id="pfname">proposal_preview.pdf</span><span></span>
+    </div>
+    <div id="preview"></div>
+    <div class="pa">
+      <span class="pa-label">Share proposal</span>
+      <button class="btn" onclick="goStep(3)">← Edit</button>
+      <button class="btn btn-wa" onclick="shareWA()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Share via WhatsApp
+      </button>
+      <button class="btn btn-em" onclick="shareEmail()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Share via Email
+      </button>
+      <button class="btn btn-ok" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+        Save as PDF
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 6: REFERENCE -->
+<section class="sec" id="step-5">
+  <div class="sec-hdr"><h2>Pricing <span class="ac">Reference</span></h2><p>Internal rate card — do not share with clients.</p></div>
+  <div class="card"><div class="ct">Standard Track — Full Bundle USD/Txn (excl. VAT)</div>
+    <div style="overflow-x:auto"><table class="rt">
+      <thead><tr><th>Tier</th><th>Transactions</th><th>Data Extraction</th><th>Data Validation</th><th>Face Recognition</th><th>Liveness</th><th>Transliteration</th><th>Bundle</th><th>Discount</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Starter</strong></td><td>1–11,999</td><td>$0.1237</td><td>$0.1443</td><td>$0.1443</td><td>$0.1649</td><td>$0.0722</td><td>$0.6495</td><td><span class="db db-ok">Up to 15%</span></td></tr>
+        <tr><td><strong>Advance</strong></td><td>12k–49,999</td><td>$0.0990</td><td>$0.1155</td><td>$0.1155</td><td>$0.1320</td><td>$0.0577</td><td>$0.5196</td><td><span class="db db-ok">Up to 10%</span></td></tr>
+        <tr><td><strong>Premium</strong></td><td>50k–149,999</td><td>$0.0742</td><td>$0.0866</td><td>$0.0866</td><td>$0.0990</td><td>$0.0433</td><td>$0.3897</td><td><span class="db db-no">No discount</span></td></tr>
+        <tr><td><strong>Elite</strong></td><td>150k–299,999</td><td>$0.0619</td><td>$0.0722</td><td>$0.0722</td><td>$0.0825</td><td>$0.0361</td><td>$0.3247</td><td><span class="db db-no">No discount</span></td></tr>
+        <tr><td><strong>Business</strong></td><td>300k–599,999</td><td>$0.0495</td><td>$0.0577</td><td>$0.0577</td><td>$0.0660</td><td>$0.0289</td><td>$0.2598</td><td><span class="db db-rv">Approval req.</span></td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>600k–999,999</td><td>$0.0396</td><td>$0.0462</td><td>$0.0462</td><td>$0.0528</td><td>$0.0231</td><td>$0.2078</td><td><span class="db db-no">No discount</span></td></tr>
+        <tr><td><strong>Unlimited</strong></td><td>1M+</td><td>$0.0359</td><td>$0.0419</td><td>$0.0419</td><td>$0.0478</td><td>$0.0209</td><td>$0.1884</td><td><span class="db db-no">No discount</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card"><div class="ct cf">FRA Track — USD/Txn + EGP 35 FRA API Fee (excl. VAT)</div>
+    <div style="overflow-x:auto"><table class="rt">
+      <thead><tr><th class="fth">Tier</th><th class="fth">Transactions</th><th class="fth">FRA eKYC Bundle</th><th class="fth">Digital Contracts</th><th class="fth">Account Creation</th><th class="fth">FRA API</th><th class="fth">Transliteration</th><th class="fth">Discount</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Starter</strong></td><td>1–11,999</td><td>$0.4500</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0560</td><td><span class="db db-ok">Up to 15%</span></td></tr>
+        <tr><td><strong>Advance</strong></td><td>12k–49,999</td><td>$0.3400</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0420</td><td><span class="db db-ok">Up to 10%</span></td></tr>
+        <tr><td><strong>Premium</strong></td><td>50k–149,999</td><td>$0.2550</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0315</td><td><span class="db db-no">No discount</span></td></tr>
+        <tr><td><strong>Elite</strong></td><td>150k–299,999</td><td>$0.2120</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0263</td><td><span class="db db-no">No discount</span></td></tr>
+        <tr><td><strong>Business</strong></td><td>300k–599,999</td><td>$0.1700</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0210</td><td><span class="db db-rv">Approval req.</span></td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>600k–999,999</td><td>$0.1360</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0168</td><td><span class="db db-no">No discount</span></td></tr>
+        <tr><td><strong>Unlimited</strong></td><td>1M+</td><td>$0.1230</td><td>$0.30</td><td>$0.20</td><td>EGP 35</td><td>$0.0152</td><td><span class="db db-no">No discount</span></td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:11px;color:#7B7898;margin-top:8px">Account Creation: Basic Trust EGP 10 · General Trust EGP 15 · Enhanced Trust EGP 20. FRA API fee is mandated by FRA, excluded from VAT invoicing.</p>
+  </div>
+  <div class="alrt warn show">⚠ Discounts beyond tier policy maximums require written management approval before issuing a proposal.</div>
+</section>
+
+</main>
+</div>
+
+<script>
+const LOGO="data:image/png;base64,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";
+const EGP_RATE=49.5; // indicative USD→EGP rate (CBE approximate)
+
+/* ── PRICING DATA ── */
+const TIERS=[
+  {name:"Starter",    range:"1–11,999",     min:1,      max:11999,   maxD:15,
+   std:{dataExt:0.123711,dataVal:0.144330,face:0.144330,liveness:0.164948,translit:0.072165,total:0.649485},
+   fra:{ekyc:0.4500,contracts:0.30,acct:0.20,fraApi:35,translit:0.0560}},
+  {name:"Advance",    range:"12k–49,999",   min:12000,  max:49999,   maxD:10,
+   std:{dataExt:0.098969,dataVal:0.115464,face:0.115464,liveness:0.131959,translit:0.057732,total:0.519588},
+   fra:{ekyc:0.3400,contracts:0.30,acct:0.20,fraApi:35,translit:0.0420}},
+  {name:"Premium",    range:"50k–149,999",  min:50000,  max:149999,  maxD:0,
+   std:{dataExt:0.074227,dataVal:0.086598,face:0.086598,liveness:0.098969,translit:0.043299,total:0.389691},
+   fra:{ekyc:0.2550,contracts:0.30,acct:0.20,fraApi:35,translit:0.0315}},
+  {name:"Elite",      range:"150k–299,999", min:150000, max:299999,  maxD:0,
+   std:{dataExt:0.061856,dataVal:0.072165,face:0.072165,liveness:0.082474,translit:0.036082,total:0.324742},
+   fra:{ekyc:0.2120,contracts:0.30,acct:0.20,fraApi:35,translit:0.0263}},
+  {name:"Business",   range:"300k–599,999", min:300000, max:599999,  maxD:"approval",
+   std:{dataExt:0.049485,dataVal:0.057732,face:0.057732,liveness:0.065979,translit:0.028866,total:0.259794},
+   fra:{ekyc:0.1700,contracts:0.30,acct:0.20,fraApi:35,translit:0.0210}},
+  {name:"Enterprise", range:"600k–999,999", min:600000, max:999999,  maxD:0,
+   std:{dataExt:0.039588,dataVal:0.046186,face:0.046186,liveness:0.052784,translit:0.023093,total:0.207835},
+   fra:{ekyc:0.1360,contracts:0.30,acct:0.20,fraApi:35,translit:0.0168}},
+  {name:"Unlimited",  range:"1M+",          min:1000000,max:Infinity,maxD:0,
+   std:{dataExt:0.035876,dataVal:0.041856,face:0.041856,liveness:0.047835,translit:0.020928,total:0.188351},
+   fra:{ekyc:0.1230,contracts:0.30,acct:0.20,fraApi:35,translit:0.0152}},
+];
+const STD_F=[
+  {id:"dataExt", name:"Data Extraction",    key:"dataExt", desc:"Extracts and digitizes text from scanned documents and images.",def:true},
+  {id:"dataVal", name:"Data Validation",    key:"dataVal", desc:"Validates accuracy and integrity of extracted data.",def:true},
+  {id:"face",    name:"Face Recognition",   key:"face",    desc:"Biometric verification against ID documents.",def:true},
+  {id:"liveness",name:"Liveness Detection", key:"liveness",desc:"Ensures a real, live person is present during authentication.",def:true},
+  {id:"translit",name:"Transliteration",    key:"translit",desc:"Converts Arabic names to standardized Latin characters.",def:false},
+  {id:"sanction",name:"Sanction Screening", key:null,      desc:"AML screening against governmental & international sanction lists.",def:false,onReq:true},
+];
+const FRA_CORE=[
+  {id:"ekyc",     name:"FRA eKYC",                     key:"ekyc",     egp:false,always:true,desc:"Full FRA flow — Data Extraction, Validation, Face Match, Liveness Detection."},
+  {id:"contracts",name:"Digital Contracts",             key:"contracts",egp:false,always:true,desc:"FRA-compliant Digital Contracts and Digital Registry. Promotional early-stage pricing."},
+  {id:"acct",     name:"Account Creation (Basic Trust)",key:"acct",     egp:false,always:true,desc:"FRA required verifications and storage of data."},
+  {id:"fraApi",   name:"FRA API Request",               key:"fraApi",   egp:true, always:true,desc:"API integration sent to NTRA and CSO. Managed by FRA, topped up via Valify on client's behalf."},
+];
+const FRA_OPT=[
+  {id:"translit", name:"Transliteration",    key:"translit",egp:false,always:false,desc:"Converts Arabic names to standardized Latin characters, seamlessly integrated into the FRA flow."},
+  {id:"sanction", name:"Sanction Screening", key:null,      egp:false,always:false,onReq:true,desc:"AML screening — custom pricing per requirements."},
+];
+const SUPPORT=[
+  {id:"standard",name:"Standard",price:"Included",     annual:0,    channels:"Ticket",         hours:"Business",response:"1 week",  res:"Release cycle"},
+  {id:"basic",   name:"Basic",   price:"USD 2,500/yr", annual:2500, channels:"Ticket",         hours:"Business",response:"24H",     res:"2–4 weeks"},
+  {id:"advanced",name:"Advanced",price:"USD 5,000/yr", annual:5000, channels:"Ticket + Email", hours:"Business",response:"6H",      res:"1–2 weeks"},
+  {id:"premium", name:"Premium", price:"USD 25,000/yr",annual:25000,channels:"All electronic", hours:"24/7",    response:"2–3H",    res:"≤ 1 week"},
+  {id:"max",     name:"Max",     price:"Upon request", annual:0,    channels:"All channels",   hours:"Custom",  response:"Custom",  res:"Custom"},
+];
+
+/* ── STATE ── */
+const S={
+  track:"standard", optB:false, support:"standard",
+  A:{ti:0,txn:15000,disc:0,curr:"USD",stdF:{dataExt:true,dataVal:true,face:true,liveness:true,translit:false,sanction:false},cont:false,fraF:{translit:false,sanction:false}},
+  B:{ti:1,txn:50000,disc:0,curr:"USD",stdF:{dataExt:true,dataVal:true,face:true,liveness:true,translit:false,sanction:false},cont:false,fraF:{translit:false,sanction:false}},
+};
+// Store last computed USD totals for share text
+const TOTALS={A:0,B:0};
+
+/* ── INIT ── */
+document.addEventListener("DOMContentLoaded",()=>{
+  const now=new Date();
+  document.getElementById("dateChip").textContent=now.toLocaleDateString("en-GB",{weekday:"short",year:"numeric",month:"short",day:"numeric"});
+  document.getElementById("proposalDate").value=now.toISOString().split("T")[0];
+  document.getElementById("txnA").value=S.A.txn;
+  document.getElementById("txnB").value=S.B.txn;
+  renderTiers("A");renderTiers("B");renderStdF("A");renderStdF("B");renderFraS("A");renderFraS("B");
+  renderSupport();recalc("A");recalc("B");updSum();
+});
+
+/* ── TRACK ── */
+function setTrack(t){
+  S.track=t;
+  const f=t==="fra";
+  document.getElementById("btn-std").className="trk-btn"+(f?"":" t-std");
+  document.getElementById("btn-fra").className="trk-btn"+(f?" t-fra":"");
+  document.getElementById("strk").textContent=f?"FRA Track":"Standard Track";
+  document.getElementById("stot-box").className="stot "+(f?"stot-fra":"stot-std");
+  ["A","B"].forEach(o=>{
+    document.getElementById("bdg"+o+"-std").style.display=f?"none":"inline-flex";
+    document.getElementById("bdg"+o+"-fra").style.display=f?"inline-flex":"none";
+    document.getElementById("stdF"+o).style.display=f?"none":"block";
+    document.getElementById("fraF"+o).style.display=f?"block":"none";
+    document.getElementById("card"+o).classList.toggle("fc",f);
+    document.getElementById("ct"+o).classList.toggle("cf",f);
+    renderTiers(o);recalc(o);
+  });
+  document.getElementById("optBTog").classList.toggle("fra",f);
+  // update step active color
+  document.querySelectorAll(".step-item.s-active,.step-item.s-fra").forEach(el=>{
+    if(f){el.classList.remove("s-active");el.classList.add("s-fra");}
+    else{el.classList.remove("s-fra");el.classList.add("s-active");}
+  });
+  updSum();
+}
+
+/* ── NAVIGATION ── */
+function goStep(n){
+  document.querySelectorAll(".sec").forEach((s,i)=>s.classList.toggle("active",i===n));
+  const f=S.track==="fra";
+  for(let i=0;i<6;i++){
+    const nav=document.getElementById("nav-"+i);
+    nav.className="step-item";
+    if(i===n) nav.classList.add(f?"s-fra":"s-active");
+    else if(i<n&&i!==5) nav.classList.add("s-done");
+    const sn=nav.querySelector(".sn");
+    if(i<n&&i!==5) sn.innerHTML="✓"; else if(i!==5) sn.textContent=i+1;
+  }
+  S.step=n;
+  if(n===4) renderPreview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ── TIERS ── */
+function renderTiers(o){
+  const idx=S[o].ti,f=S.track==="fra";
+  document.getElementById("tg"+o).innerHTML=TIERS.map((t,i)=>{
+    const pr=f?t.fra.ekyc:t.std.total;
+    const sel=i===idx?(f?"tf":"ts"):"";
+    return`<div class="tc ${sel} ${i===1?"tc-pop":""}" onclick="selTier('${o}',${i})">
+      <div class="tn">${t.name}</div><div class="tr">${t.range}</div>
+      <div class="tp${f?" fra":""}">$${pr.toFixed(4)}</div>
+      <div class="tpl">${f?"FRA eKYC/txn":"bundle/txn"}</div>
+      ${f?`<div class="tfs">+ EGP 35 FRA API/txn</div>`:""}
+    </div>`;
+  }).join("");
+}
+function selTier(o,i){
+  S[o].ti=i;
+  const t=TIERS[i];
+  if(!S[o].txn||S[o].txn<t.min){S[o].txn=t.min;document.getElementById("txn"+o).value=t.min;}
+  renderTiers(o);
+  if(S.track==="standard") renderStdF(o); else renderFraS(o);
+  recalc(o);
+}
+function onTxn(o){
+  const v=parseInt(document.getElementById("txn"+o).value)||0;
+  S[o].txn=v;
+  const m=TIERS.findIndex(t=>v>=t.min&&v<=t.max);
+  if(m>=0&&m!==S[o].ti){S[o].ti=m;renderTiers(o);}
+  recalc(o);
+}
+
+/* ── RECALC (fixes EGP display) ── */
+function recalc(o){
+  const st=S[o],t=TIERS[st.ti],f=S.track==="fra";
+  const txn=st.txn||t.min;
+  const disc=parseFloat(document.getElementById("dsc"+o).value)||0;
+  const curr=document.getElementById("curr"+o).value;
+  st.disc=disc; st.curr=curr;
+  const useEGP=(curr==="EGP");
+
+  // discount alert
+  const al=document.getElementById("alrt"+o);
+  al.className="alrt";
+  const md=t.maxD;
+  if(md==="approval"&&disc>0){al.classList.add("warn","show");al.innerHTML="⚠ Business tier discounts always require written management approval.";}
+  else if(typeof md==="number"&&md>0&&disc>md){al.classList.add("err","show");al.innerHTML=`✕ Discount ${disc}% exceeds ${t.name} max of ${md}%. Management approval required.`;}
+  else if(typeof md==="number"&&md===0&&disc>0){al.classList.add("warn","show");al.innerHTML=`⚠ ${t.name} tier has no standard discount provision — approval required.`;}
+  else if(disc>0){al.classList.add("ok","show");al.innerHTML=`✓ ${disc}% is within approved limit for ${t.name}.`;}
+
+  // EGP note
+  const egpNote=document.getElementById("egpNote"+o);
+  const egpText=document.getElementById("egpNoteText"+o);
+  if(useEGP){
+    egpNote.classList.add("show");
+    egpText.textContent=`Amounts shown as indicative EGP equivalents at approx. USD 1 = EGP ${EGP_RATE}. Actual payment rate is the CBE official rate on payment date.`;
+  } else {
+    egpNote.classList.remove("show");
+  }
+
+  function fmt(usd){return useEGP?`EGP ${(usd*EGP_RATE).toLocaleString(undefined,{maximumFractionDigits:0})}`:`$${usd.toFixed(2)}`;}
+  function fmtRate(usd){return useEGP?`EGP ${(usd*EGP_RATE).toFixed(2)}/txn`:`$${usd.toFixed(4)}/txn`;}
+
+  let rows="",base=0;
+  if(f){
+    const fr=t.fra;
+    // Core FRA rows
+    [{n:"FRA eKYC",k:"ekyc",e:false},{n:"Digital Contracts",k:"contracts",e:false},{n:"Account Creation (Basic Trust)",k:"acct",e:false},{n:"FRA API Request",k:"fraApi",e:true}].forEach(d=>{
+      const rate=fr[d.k],amt=rate*txn;
+      if(!d.e) base+=amt;
+      const amtStr=d.e?`EGP ${(amt).toLocaleString()}`:(useEGP?`EGP ${(amt*EGP_RATE).toLocaleString(undefined,{maximumFractionDigits:0})}`:`$${amt.toFixed(2)}`);
+      const rateStr=d.e?`EGP ${rate}/txn`:(useEGP?`EGP ${(rate*EGP_RATE).toFixed(2)}/txn`:`$${rate.toFixed(4)}/txn`);
+      rows+=`<tr class="${d.e?"be":""}"><td>${d.n}</td><td>${rateStr}</td><td>${txn.toLocaleString()}</td><td>${amtStr}</td></tr>`;
+    });
+    if(st.fraF.translit){const r=fr.translit,a=r*txn;base+=a;rows+=`<tr><td>Transliteration</td><td>${fmtRate(r)}</td><td>${txn.toLocaleString()}</td><td>${fmt(a)}</td></tr>`;}
+    if(st.fraF.sanction) rows+=`<tr><td>Sanction Screening</td><td colspan="2" style="color:#7B7898;font-size:11px">Custom pricing upon request</td><td>—</td></tr>`;
+    const da=base*disc/100,fin=base-da;
+    TOTALS[o]=fin;
+    if(disc>0) rows+=`<tr class="bd"><td colspan="3">Discount (${disc}%) — USD services</td><td>−${fmt(da)}</td></tr>`;
+    const finStr=useEGP?`USD $${fin.toFixed(2)} (≈ EGP ${(fin*EGP_RATE).toLocaleString(undefined,{maximumFractionDigits:0})})`:`$${fin.toFixed(2)}`;
+    rows+=`<tr class="btf"><td colspan="3"><strong>Annual USD Total (excl. VAT)</strong></td><td><strong>${finStr}</strong></td></tr>`;
+    rows+=`<tr class="be"><td colspan="3"><strong>FRA API Fee (EGP, per FRA mandate)</strong></td><td><strong>EGP ${(t.fra.fraApi*txn).toLocaleString()}</strong></td></tr>`;
+    document.querySelectorAll("#bkh"+o+" th").forEach(th=>th.classList.add("fh"));
+    updSum(o,fin);
+  } else {
+    const sr=t.std;
+    STD_F.filter(f2=>st.stdF[f2.id]&&!f2.onReq&&f2.key).forEach(f2=>{
+      const a=sr[f2.key]*txn;base+=a;
+      rows+=`<tr><td>${f2.name}</td><td>${fmtRate(sr[f2.key])}</td><td>${txn.toLocaleString()}</td><td>${fmt(a)}</td></tr>`;
+    });
+    if(st.stdF.sanction) rows+=`<tr><td>Sanction Screening</td><td colspan="2" style="color:#7B7898;font-size:11px">Custom pricing upon request</td><td>—</td></tr>`;
+    if(st.cont) rows+=`<tr><td>Digital Contracts</td><td colspan="2" style="color:#7B7898;font-size:11px">USD 0.30 per completed flow</td><td>—</td></tr>`;
+    const da=base*disc/100,fin=base-da;
+    TOTALS[o]=fin;
+    if(disc>0) rows+=`<tr class="bd"><td colspan="3">Discount (${disc}%)</td><td>−${fmt(da)}</td></tr>`;
+    const finStr=useEGP?`USD $${fin.toFixed(2)} (≈ EGP ${(fin*EGP_RATE).toLocaleString(undefined,{maximumFractionDigits:0})})`:`$${fin.toFixed(2)}`;
+    rows+=`<tr class="bt"><td colspan="3"><strong>Annual Total (excl. VAT)</strong></td><td><strong>${finStr}</strong></td></tr>`;
+    document.querySelectorAll("#bkh"+o+" th").forEach(th=>th.classList.remove("fh"));
+    updSum(o,fin);
+  }
+  document.getElementById("bkb"+o).innerHTML=rows;
+}
+
+/* ── STD FEATURES ── */
+function renderStdF(o){
+  const st=S[o],t=TIERS[st.ti];
+  document.getElementById("fl"+o).innerHTML=STD_F.map(f=>`
+    <div class="fi2 ${st.stdF[f.id]?"on":""}" onclick="togStdF('${o}','${f.id}')">
+      <div class="ftog2"><svg class="fchk2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div><div class="fn2">${f.name}</div><div class="fd2">${f.desc}</div></div>
+      <div class="fb2 ${f.onReq?"or":""}" style="margin-left:auto">${f.onReq?"Upon request":"$"+t.std[f.key].toFixed(4)+"/txn"}</div>
+    </div>`).join("");
+}
+function togStdF(o,id){S[o].stdF[id]=!S[o].stdF[id];renderStdF(o);recalc(o);}
+function togCont(o){
+  S[o].cont=!S[o].cont;
+  document.getElementById("cont"+o).classList.toggle("on",S[o].cont);
+  document.getElementById("ctog"+o).querySelector(".fchk2").style.display=S[o].cont?"block":"none";
+}
+
+/* ── FRA SERVICES ── */
+function renderFraS(o){
+  const st=S[o],t=TIERS[st.ti],fr=t.fra;
+  const coreH=FRA_CORE.map(f=>`
+    <div class="fi always">
+      <div class="ftog"><svg class="fchk" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div class="fi-inf"><div class="fn">${f.name}</div><div class="fd">${f.desc}</div></div>
+      <div class="fb ${f.egp?"egp-b":"usd"}">${f.egp?`EGP ${fr[f.key]}/txn`:`USD ${fr[f.key].toFixed(4)}/txn`}</div>
+    </div>`).join("");
+  const optH=FRA_OPT.map(f=>`
+    <div class="fi ${st.fraF[f.id]?"on":""}" onclick="${f.onReq?"":` togFraF('${o}','${f.id}')`}">
+      <div class="ftog"><svg class="fchk" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div class="fi-inf"><div class="fn">${f.name} <span style="font-size:10px;color:#7B7898;font-weight:400">(optional)</span></div><div class="fd">${f.desc}</div></div>
+      <div class="fb ${f.onReq?"opt":""}">${f.onReq?"Upon request":"USD "+fr[f.key].toFixed(4)+"/txn"}</div>
+    </div>`).join("");
+  document.getElementById("fsl"+o).innerHTML=
+    `<div style="font-size:10px;font-weight:700;color:#002060;letter-spacing:.06em;text-transform:uppercase;padding:0 4px;margin-bottom:6px">Core FRA Services (included)</div>`+coreH+
+    `<div style="font-size:10px;font-weight:700;color:#7B7898;letter-spacing:.06em;text-transform:uppercase;padding:0 4px;margin:10px 0 6px">Additional Services (optional)</div>`+optH;
+}
+function togFraF(o,id){S[o].fraF[id]=!S[o].fraF[id];renderFraS(o);recalc(o);}
+
+/* ── OPT B ── */
+function togOptB(){
+  S.optB=!S.optB;
+  const sw=document.getElementById("swB"),f=S.track==="fra";
+  sw.className="sw"+(S.optB?(f?" onf":" on"):"");
+  document.getElementById("optBBox").style.display=S.optB?"block":"none";
+  document.getElementById("sb-row").style.display=S.optB?"flex":"none";
+  document.getElementById("sb-tot").style.display=S.optB?"flex":"none";
+  if(S.optB) recalc("B");
+}
+
+/* ── SUPPORT ── */
+function renderSupport(){
+  document.getElementById("supGrid").innerHTML=SUPPORT.map(s=>`
+    <div class="sc ${S.support===s.id?"on":""}" onclick="selSup('${s.id}')">
+      <div class="scn">${s.name}</div><div class="scp">${s.price}</div>
+      <div class="scd">${s.channels}<br>${s.hours}<br>${s.response} response</div>
+    </div>`).join("");
+  document.getElementById("ssup").textContent=SUPPORT.find(s=>s.id===S.support).name;
+}
+function selSup(id){S.support=id;renderSupport();}
+
+/* ── SUMMARY ── */
+function updSum(o,tot){
+  const cn=document.getElementById("clientName")?.value;
+  document.getElementById("sc").textContent=cn||"—";
+  document.getElementById("sta").textContent=TIERS[S.A.ti].name;
+  document.getElementById("stb").textContent=TIERS[S.B.ti].name;
+  if(o==="A"&&tot!==undefined){document.getElementById("tta").textContent="$"+tot.toFixed(2);document.getElementById("grand").textContent="$"+tot.toFixed(2);}
+  if(o==="B"&&tot!==undefined) document.getElementById("ttb").textContent="$"+tot.toFixed(2);
+}
+
+/* ── SHARE FUNCTIONS ── */
+function buildShareText(){
+  const cn=document.getElementById("clientName").value||"[Client]";
+  const pb=document.getElementById("preparedBy").value||"Valify Team";
+  const t=TIERS[S.A.ti];
+  const f=S.track==="fra";
+  const track=f?"FRA Track":"Standard Track";
+  const lbl=document.getElementById("lblA").value||"Option A";
+  let msg=`*Valify Commercial Proposal*
+
+Prepared for: *${cn}*
+Prepared by: ${pb}
+Track: ${track}
+
+*${lbl}*
+Tier: ${t.name} (${t.range} transactions/year)
+`;
+  if(TOTALS.A>0) msg+=`Annual Total (USD, excl. VAT): $${TOTALS.A.toFixed(2)}
+`;
+  if(S.optB&&TOTALS.B>0){
+    const t2=TIERS[S.B.ti];
+    const lbl2=document.getElementById("lblB").value||"Option B";
+    msg+=`
+*${lbl2}*
+Tier: ${t2.name} (${t2.range} transactions/year)
+Annual Total (USD, excl. VAT): $${TOTALS.B.toFixed(2)}
+`;
+  }
+  const sup=SUPPORT.find(s=>s.id===S.support);
+  msg+=`
+Support Package: ${sup.name} (${sup.price})
+`;
+  msg+=`
+All prices in USD, exclusive of VAT. Payment in EGP at CBE official rate on payment date.
+Proposal valid for ${document.getElementById("validDays").value||14} days.
+
+_Generated by Valify Proposal Generator_`;
+  return msg;
+}
+function shareWA(){
+  const msg=buildShareText();
+  const url="https://wa.me/?text="+encodeURIComponent(msg);
+  window.open(url,"_blank");
+}
+function shareEmail(){
+  const cn=document.getElementById("clientName").value||"[Client]";
+  const cp=document.getElementById("contactPerson").value||"";
+  const ce=document.getElementById("contactEmail").value||"";
+  const pb=document.getElementById("preparedBy").value||"Valify Team";
+  const track=S.track==="fra"?"FRA Track":"Standard Track";
+  const t=TIERS[S.A.ti];
+  const lbl=document.getElementById("lblA").value||"Option A";
+  const sup=SUPPORT.find(s=>s.id===S.support);
+  const vd=document.getElementById("validDays").value||14;
+  const sub=`Valify Commercial Proposal — ${cn}`;
+  let body=`Dear ${cp||cn},
+
+Please find below the commercial proposal prepared by Valify for ${cn}.
+
+Track: ${track}
+
+${lbl}
+Tier: ${t.name} (${t.range} transactions/year)`;
+  if(TOTALS.A>0) body+=`
+Annual Total (USD, excl. VAT): USD ${TOTALS.A.toFixed(2)}`;
+  if(S.optB&&TOTALS.B>0){
+    const t2=TIERS[S.B.ti];
+    const lbl2=document.getElementById("lblB").value||"Option B";
+    body+=`
+
+${lbl2}
+Tier: ${t2.name} (${t2.range} transactions/year)
+Annual Total (USD, excl. VAT): USD ${TOTALS.B.toFixed(2)}`;
+  }
+  body+=`
+
+Support Package: ${sup.name} (${sup.price})
+
+All prices are in USD, exclusive of VAT. Payment in EGP at the CBE official exchange rate on the payment date.
+This proposal is valid for ${vd} days.
+
+Please do not hesitate to reach out if you have any questions.
+
+Best regards,
+${pb}
+Valify
+info@valify.me | www.valify.me`;
+  window.location.href=`mailto:${ce}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+}
+
+/* ── PREVIEW RENDERER ── */
+function renderPreview(){
+  const cn=document.getElementById("clientName").value||"[Client Name]";
+  const cp=document.getElementById("contactPerson").value||"[Contact]";
+  const ce=document.getElementById("contactEmail").value||"";
+  const pb=document.getElementById("preparedBy").value||"Valify Team";
+  const pe=document.getElementById("prepEmail").value||"info@valify.me";
+  const dt=document.getElementById("proposalDate").value;
+  const ver=document.getElementById("version").value||"1.0";
+  const es=document.getElementById("execSummary").value;
+  const cr=document.getElementById("changeRecord").value||"Initial Issue";
+  const vd=parseInt(document.getElementById("validDays").value)||14;
+  const ind=document.getElementById("industry").value;
+  const f=S.track==="fra";
+  const sup=SUPPORT.find(s=>s.id===S.support);
+  const fmtD=d=>new Date(d).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});
+  const propDate=dt?fmtD(dt):fmtD(Date.now());
+  const vldDate=new Date(dt||Date.now()); vldDate.setDate(vldDate.getDate()+vd);
+  const slug=cn.replace(/\s+/g,"_").replace(/[^a-zA-Z0-9_]/g,"");
+  document.getElementById("pfname").textContent=`${slug}_${(dt||"").replace(/-/g,"")}_v${ver}.pdf`;
+  document.getElementById("pvTopbar").className="ptb"+(f?" fra":"");
+
+  function buildOptHTML(o){
+    const st=S[o],t=TIERS[st.ti];
+    const txn=st.txn||t.min, disc=st.disc, useEGP=st.curr==="EGP";
+    const lbl=document.getElementById("lbl"+o)?.value||(o==="A"?"Option 1":"Option 2");
+    const pillCls=o==="A"?"op-a":(f?"op-bf":"op-b");
+    function fmt(usd){return useEGP?`USD ${usd.toFixed(2)} (≈ EGP ${(usd*EGP_RATE).toLocaleString(undefined,{maximumFractionDigits:0})})`:`USD ${usd.toFixed(2)}`;}
+    function fmtR(usd){return useEGP?`USD ${usd.toFixed(4)} (≈ EGP ${(usd*EGP_RATE).toFixed(2)})`:`USD ${usd.toFixed(4)}`;}
+    let rows="",base=0;
+    if(f){
+      const fr=t.fra;
+      rows+=`<tr><td><strong>FRA eKYC</strong></td><td style="font-size:11px;color:#7B7898">Full FRA flow — Data Extraction, Validation, Face Match, Liveness Detection.</td><td style="text-align:right">${txn.toLocaleString()}</td><td style="text-align:right">${fmtR(fr.ekyc)}</td><td style="text-align:right">${fmt(fr.ekyc*txn)}</td></tr>`;base+=fr.ekyc*txn;
+      rows+=`<tr><td><strong>Digital Contracts</strong></td><td style="font-size:11px;color:#7B7898">FRA-compliant Digital Contracts and Digital Registry.</td><td style="text-align:right">${txn.toLocaleString()}</td><td style="text-align:right">${fmtR(fr.contracts)}</td><td style="text-align:right">${fmt(fr.contracts*txn)}</td></tr>`;base+=fr.contracts*txn;
+      rows+=`<tr><td><strong>Account Creation (Basic Trust)</strong></td><td style="font-size:11px;color:#7B7898">FRA required verifications and storage of data.</td><td style="text-align:right">${txn.toLocaleString()}</td><td style="text-align:right">${fmtR(fr.acct)}</td><td style="text-align:right">${fmt(fr.acct*txn)}</td></tr>`;base+=fr.acct*txn;
+      rows+=`<tr class="pte"><td><strong>FRA API Request</strong></td><td style="font-size:11px;color:#7B3F00">API integration to NTRA &amp; CSO. Managed by FRA, topped up via Valify.</td><td style="text-align:right">${txn.toLocaleString()}</td><td style="text-align:right">EGP ${fr.fraApi}/txn</td><td style="text-align:right">EGP ${(fr.fraApi*txn).toLocaleString()}</td></tr>`;
+      if(st.fraF.translit){const a=fr.translit*txn;base+=a;rows+=`<tr><td><strong>Transliteration</strong></td><td style="font-size:11px;color:#7B7898">Converts Arabic names to Latin characters.</td><td style="text-align:right">${txn.toLocaleString()}</td><td style="text-align:right">${fmtR(fr.translit)}</td><td style="text-align:right">${fmt(a)}</td></tr>`;}
+      if(st.fraF.sanction) rows+=`<tr><td><strong>Sanction Screening</strong></td><td style="font-size:11px;color:#7B7898">AML screening — custom pricing.</td><td colspan="2" style="text-align:center;color:#7B7898">Upon request</td><td></td></tr>`;
+      const da=base*disc/100,fin=base-da; TOTALS[o]=fin;
+      if(disc>0) rows+=`<tr class="ptd"><td colspan="4">Discount (${disc}%) — USD services</td><td>−${fmt(da)}</td></tr>`;
+      rows+=`<tr class="pttf"><td colspan="4"><strong>Annual USD Total (excl. VAT)</strong></td><td><strong>${fmt(fin)}</strong></td></tr>`;
+      rows+=`<tr class="pte"><td colspan="4"><strong>FRA API Fee (EGP — per FRA mandate, excl. VAT invoicing)</strong></td><td style="text-align:right;font-weight:700">EGP ${(fr.fraApi*txn).toLocaleString()}</td></tr>`;
+    } else {
+      const sr=t.std;
+      STD_F.filter(f2=>st.stdF[f2.id]&&!f2.onReq&&f2.key).forEach(f2=>{
+        const a=sr[f2.key]*txn;base+=a;
+        rows+=`<tr><td><strong>${f2.name}</strong></td><td style="font-size:11px;color:#7B7898">${f2.desc}</td><td style="text-align:right">${txn.toLocaleString()}</td><td style="text-align:right">${fmtR(sr[f2.key])}</td><td style="text-align:right">${fmt(a)}</td></tr>`;
+      });
+      if(st.stdF.sanction) rows+=`<tr><td><strong>Sanction Screening</strong></td><td style="font-size:11px;color:#7B7898">AML screening — custom pricing.</td><td colspan="2" style="text-align:center;color:#7B7898">Upon request</td><td></td></tr>`;
+      if(st.cont) rows+=`<tr><td><strong>Digital Contracts</strong></td><td style="font-size:11px;color:#7B7898">3-stage flow — USD 0.10 per completed stage.</td><td colspan="2" style="text-align:center;color:#7B7898">USD 0.30 per flow</td><td></td></tr>`;
+      const da=base*disc/100,fin=base-da; TOTALS[o]=fin;
+      if(disc>0) rows+=`<tr class="ptd"><td colspan="4">Discount (${disc}%)</td><td>−${fmt(da)}</td></tr>`;
+      rows+=`<tr class="ptt"><td colspan="4"><strong>Annual Total (excl. VAT)</strong></td><td><strong>${fmt(fin)}</strong></td></tr>`;
+    }
+    const egpFootnote=useEGP?` Indicative EGP amounts shown at approx. USD 1 = EGP ${EGP_RATE}. Actual EGP payment at CBE official rate on payment date.`:"";
+    return`<span class="opill ${pillCls}">${lbl}</span>
+      <table class="ptb2">
+        <tr><th>Item</th><th>Description</th><th style="text-align:right">Transactions</th><th style="text-align:right">Price / Txn</th><th style="text-align:right">Annual Price</th></tr>
+        ${rows}
+      </table>
+      <p style="font-size:11px;color:#7B7898;margin-top:8px;padding:0 4px">All USD prices exclude VAT.${egpFootnote}${f?" The EGP 35 FRA API fee is mandated by the FRA and excluded from VAT invoicing.":""}</p>`;
+  }
+
+  const acctTbl=f?`
+    <div class="psec" style="margin-top:0">
+      <div class="psh fra">Account Creation Pricing</div>
+      <table class="acct">
+        <tr><th>Level</th><th>Description</th><th style="text-align:right">Price</th></tr>
+        <tr><td><strong>Basic Trust — Normal Flow</strong></td><td>Low risk normal FRA flow account creation step.</td><td style="text-align:right">EGP 10</td></tr>
+        <tr><td><strong>General Trust — Medium Risk Flow</strong></td><td>Medium risk — additional payment account validation step.</td><td style="text-align:right">EGP 15</td></tr>
+        <tr><td><strong>Enhanced Trust — High Risk Flow</strong></td><td>High risk — payment validation and digital signature steps.</td><td style="text-align:right">EGP 20</td></tr>
+      </table>
+    </div>`:"";
+
+  const fraExtraTerm=f?`<div class="pterm full"><strong>FRA Fee:</strong> A fee of EGP 35 per transaction is required by the FRA. The FRA does not issue tax invoices; this amount is excluded from VAT invoicing. All other Valify service fees will be tax invoiced. The fee is charged on a back-to-back basis per FRA mandate and may be adjusted at their sole discretion.</div>`:"";
+  const fraPayTerm=f?" Exemptions apply to the FRA API, which is fully owned and provided by the FRA and related services.":"";
+
+  document.getElementById("preview").innerHTML=`
+<div class="pdoc">
+  <div class="phdr${f?" fra":""}">
+    <div>
+      <div class="plogo"><img src="${LOGO}" alt="Valify"/></div>
+      <div class="ptagl">${f?"Full FRA Flow":"Digital Onboarding"} &nbsp;·&nbsp; Commercial Proposal</div>
+      <div class="pctct">info@valify.me &nbsp;·&nbsp; www.valify.me &nbsp;·&nbsp; St. 18, Maadi, Building 22, Cairo, Egypt</div>
+    </div>
+    <div class="pmeta">
+      <div><span class="ml">Prepared for</span><span class="mv">${cn}</span></div>
+      ${ind?`<div><span class="ml">Sector</span><span class="mv">${ind}</span></div>`:""}
+      <div><span class="ml">Date</span><span class="mv">${propDate}</span></div>
+      <div><span class="ml">Version</span><span class="mv">${ver}</span></div>
+      <div><span class="ml">Prepared by</span><span class="mv">${pb}</span></div>
+    </div>
+  </div>
+
+  <div class="psec">
+    <div class="psh${f?" fra":""}">Client Information &amp; Revision History</div>
+    <table class="ptb2" style="margin-bottom:10px">
+      <tr><th>Client Name</th><th>Primary Contact</th>${ce?"<th>Email</th>":""}<th>Prepared By</th></tr>
+      <tr><td>${cn}</td><td>${cp}</td>${ce?`<td>${ce}</td>`:""}<td>${pb}${pe?" ("+pe+")":""}</td></tr>
+    </table>
+    <table class="ptb2">
+      <tr><th>Version</th><th>Created By</th><th>Date</th><th>Record of Changes</th></tr>
+      <tr><td>${ver}</td><td>${pb}</td><td>${propDate}</td><td>${cr}</td></tr>
+    </table>
+  </div>
+
+  ${es?`<div class="psec"><div class="psh${f?" fra":""}">Executive Summary</div><div style="border:1px solid #DDE3EC;border-radius:0 0 8px 8px;padding:14px 16px"><p style="line-height:1.8;color:#3D3960">${es}</p></div></div>`:""}
+
+  <div class="psec">
+    <div class="psh${f?" fra":""}">${f?"FRA Flow":"Standard eKYC"} Pricing ${S.optB?"Options":"Proposal"}</div>
+    <div style="padding-top:16px">
+      ${buildOptHTML("A")}
+      ${S.optB?`<hr class="odiv"/>${buildOptHTML("B")}`:""}
+    </div>
+  </div>
+
+  ${acctTbl}
+
+  <div class="psec">
+    <div class="psh${f?" fra":""}">Annual Support Package</div>
+    <table class="ptb2">
+      <tr><th>Package</th><th>Channels</th><th>Hours</th><th>First Response</th><th>Resolution</th><th style="text-align:right">Annual Price</th></tr>
+      <tr><td><strong>${sup.name}</strong></td><td>${sup.channels}</td><td>${sup.hours}</td><td>${sup.response}</td><td>${sup.res}</td><td style="text-align:right"><strong>${sup.price}</strong></td></tr>
+    </table>
+  </div>
+
+  <div class="psec">
+    <div class="psh${f?" fra":""}">General Terms &amp; Conditions</div>
+    <div class="pterms">
+      ${fraExtraTerm}
+      <div class="pterm"><strong>API Calls:</strong> Each API call includes 3 capture trials. Failed hits are not counted except for third-party APIs (e.g. CSO, NTRA).</div>
+      <div class="pterm"><strong>Bundle Validity:</strong> A bundle expires on its due date or when committed transactions are consumed. Service suspends until renewed.</div>
+      <div class="pterm"><strong>Support:</strong> Standard support includes ticket access during business hours. Enhanced support requires a paid tier.</div>
+      <div class="pterm"><strong>Service Interruption:</strong> Clients receive notifications when bundles near depletion to allow time to replenish.</div>
+      <div class="pterm"><strong>Deployment:</strong> Standard deployment is on-soil per FRA regulations. On-premises deployments available at separate pricing.</div>
+      <div class="pterm"><strong>Digital Contracts:</strong> USD 0.30 per fully completed 3-stage flow. USD 0.10 per completed stage if not fully finished.</div>
+    </div>
+  </div>
+
+  <div class="psec">
+    <div class="psh${f?" fra":""}">Payment Terms</div>
+    <div class="pterms">
+      <div class="pterm">Prices denominated in USD.${fraPayTerm} Payment in EGP at the CBE official rate on payment date.</div>
+      <div class="pterm">Invoice issued upon package purchase. Payment due within 15 days of invoice date.</div>
+      <div class="pterm">All prices exclusive of VAT. Late payments may result in service suspension per Valify policy.</div>
+      <div class="pterm">Accepted payment methods per Valify standard payment terms. Contact your Account Manager for details.</div>
+    </div>
+  </div>
+
+  <div class="pvld">
+    <strong>Proposal Validity:</strong> This proposal is valid for ${vd} days from ${propDate}, until <strong>${fmtD(vldDate)}</strong>.
+    After this date, pricing is subject to change. Contact your Valify Account Manager to extend or renew.
+  </div>
+
+  <div class="pfoot">
+    <span>valify.me &nbsp;·&nbsp; info@valify.me &nbsp;·&nbsp; St. 18, Maadi, Building 22, Cairo — Egypt</span>
+    <span>Confidential — prepared exclusively for ${cn}</span>
+  </div>
+</div>`;
+}
+</script>
+</body>
+</html>
